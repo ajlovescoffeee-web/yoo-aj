@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Portal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a1a;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background gradient orbs */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.4;
+    animation: float 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .bg-orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #6c2bd9, transparent);
+    top: -150px; left: -100px;
+    animation-delay: 0s;
+  }
+  .bg-orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #1a1a5e, transparent);
+    bottom: -100px; right: -100px;
+    animation-delay: -4s;
+  }
+  .bg-orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, #00ff88, transparent);
+    top: 50%; right: 20%;
+    opacity: 0.08;
+    animation-delay: -2s;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  /* Grid pattern overlay */
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* Login container */
+  .login-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+  }
+
+  .login-card {
+    background: rgba(15, 15, 40, 0.8);
+    backdrop-filter: blur(40px);
+    border: 1px solid rgba(108, 43, 217, 0.25);
+    border-radius: 24px;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ff88, #6c2bd9, transparent);
+  }
+
+  .brand {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .brand-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #6c2bd9, #00ff88);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 24px;
+    color: white;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(108, 43, 217, 0.4);
+  }
+
+  .brand h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+    text-transform: uppercase;
+  }
+
+  .brand p {
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* Form fields */
+  .field {
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .field label {
+    display: block;
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    outline: none;
+  }
+
+  .field input::placeholder {
+    color: rgba(255,255,255,0.2);
+  }
+
+  .field input:focus {
+    border-color: #6c2bd9;
+    background: rgba(108, 43, 217, 0.06);
+    box-shadow: 0 0 0 3px rgba(108, 43, 217, 0.15);
+  }
+
+  /* Password visibility toggle */
+  .pw-toggle {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.3);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .pw-toggle:hover { color: rgba(255,255,255,0.6); }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 8px;
+    background: linear-gradient(135deg, #00ff88, #00cc6a);
+    color: #0a0a1a;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 255, 136, 0.3);
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(10,10,26,0.3);
+    border-top-color: #0a0a1a;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error / status messages */
+  .msg {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 20px;
+    transition: all 0.3s ease;
+  }
+  .msg.error { color: #ff4d6a; }
+  .msg.success { color: #00ff88; }
+
+  /* Shake animation for errors */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+  .shake { animation: shake 0.4s ease; }
+
+  /* Footer note */
+  .footer-note {
+    text-align: center;
+    margin-top: 28px;
+    color: rgba(255,255,255,0.2);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .footer-note span {
+    color: #6c2bd9;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+<div class="grid-overlay"></div>
+
+<div class="login-wrapper">
+  <div class="login-card" id="loginCard">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <h1>Access Portal</h1>
+      <p>Authorized personnel only</p>
+    </div>
+
+    <div class="field">
+      <label>User ID</label>
+      <input type="text" id="userId" placeholder="Enter your user ID" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter your password">
+      <button class="pw-toggle" id="pwToggle" type="button">SHOW</button>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="handleLogin()">
+      Authenticate
+    </button>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="footer-note">
+      Secured by <span>IMPACT3</span> Protocol
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─── Password visibility toggle ───
+  const pwField = document.getElementById('password');
+  const pwToggle = document.getElementById('pwToggle');
+  pwToggle.addEventListener('click', () => {
+    const show = pwField.type === 'password';
+    pwField.type = show ? 'text' : 'password';
+    pwToggle.textContent = show ? 'HIDE' : 'SHOW';
+  });
+
+  // ─── Enter key support ───
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleLogin();
+    });
+  });
+
+  // ─── Login handler ───
+  async function handleLogin() {
+    const userId = document.getElementById('userId').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('msg');
+    const card = document.getElementById('loginCard');
+
+    // Reset
+    msg.className = 'msg';
+    msg.textContent = '';
+
+    if (!userId || !password) {
+      msg.className = 'msg error';
+      msg.textContent = 'Please fill in all fields.';
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 500);
+      return;
+    }
+
+    // Show loading state
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    try {
+      const res = await fetch('/.netlify/functions/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, password })
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        msg.className = 'msg success';
+        msg.textContent = 'Access granted. Redirecting...';
+
+        // Token is also set as HttpOnly cookie by the function
+        // Redirect to user-specific URL with one-time token
+        setTimeout(() => {
+          window.location.href = data.redirectUrl;
+        }, 800);
+
+      } else {
+        msg.className = 'msg error';
+        msg.textContent = data.message || 'Invalid credentials.';
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 500);
+        btn.disabled = false;
+        btn.textContent = 'Authenticate';
+      }
+
+    } catch (err) {
+      msg.className = 'msg error';
+      msg.textContent = 'Connection error. Try again.';
+      btn.disabled = false;
+      btn.textContent = 'Authenticate';
+    }
+  }
+</script>
+
+</body>
+</html>
